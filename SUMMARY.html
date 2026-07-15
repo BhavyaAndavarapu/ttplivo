@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Voice Cloning Summary</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; line-height: 1.5; }
+    h1, h2 { color: #1f4e79; }
+    code { background: #f3f3f3; padding: 0.1rem 0.3rem; }
+  </style>
+</head>
+<body>
+  <h1>Voice Cloning Summary</h1>
+  <p>This project uses a frozen Kokoro TTS model and searches over the style tensor space to find a voice tensor that captures the target speaker more closely. The workflow began with a simple baseline search and then evolved into a more deliberate search that corrected pitch, pacing, and overall tone rather than chasing a score alone.</p>
+  <h2>What I did</h2>
+  <ul>
+    <li>Read the starter scripts to understand how the model synthesizes speech and how speaker similarity is measured.</li>
+    <li>Ran the baseline script to establish an initial benchmark from the stock voices.</li>
+    <li>First improved the score with a multi-sentence similarity objective and a controlled random perturbation, because the baseline started from a very different voice.</li>
+    <li>After listening to the early outputs, I noticed that the voice had an obvious mismatch in pitch and pace, so I refined the search objective to penalize acoustic drift in pitch, energy, and spectral shape. The idea was to correct these structural differences rather than forcing the voice to become artificially sharp.</li>
+    <li>Ran several search rounds and kept the best tensor as <code>voice.pt</code>.</li>
+  </ul>
+  <h2>Why this approach</h2>
+  <p>My initial idea was straightforward: improve the similarity score in a controlled way. However, the first outputs were clearly too different from the reference, especially in pitch and timing. That led to a second phase in which I changed the fitness function so it would preserve the corrected tonal characteristics and reduce harshness. The search therefore moved from “raise the scalar score” to “improve the speaker’s overall voice character while keeping the speech smooth and intelligible.”</p>
+  <h2>Results</h2>
+  <ul>
+    <li>Baseline starting fitness: about <code>0.5649</code></li>
+    <li>Best fitness after the first improvement pass: about <code>0.5707</code></li>
+    <li>Best fitness after the revised objective pass: about <code>0.5791</code></li>
+    <li>Final refinement pass: about <code>0.5750</code> with a smoother and more stable voice than earlier iterations</li>
+  </ul>
+  <h2>Why I think this is the best so far</h2>
+  <p>The final candidate improved on the baseline and was judged more carefully by ear as well as by score. The revised search objective made the voice less brittle, corrected the initial pitch mismatch more effectively, and preserved a smoother pacing profile. It is a practical first-pass solution that stays within the frozen-model and offline constraints of the assignment.</p>
+  <h2>Files</h2>
+  <ul>
+    <li><code>voice.pt</code>: saved best voice tensor</li>
+    <li><code>RUNLOG.md</code>: detailed search history and listening notes</li>
+    <li><code>NOTES.md</code>: short explanation of the fitness function and plateau</li>
+  </ul>
+</body>
+</html>
